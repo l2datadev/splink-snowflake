@@ -56,6 +56,7 @@ class SnowflakeAPI(DatabaseAPI[SnowflakeCursor]):
         self._create_log2_function()
         self._create_damerau_levenshtein_udf()
         self._create_jaro_udf()
+        self._create_jaro_winkler_scaled_function()
 
     # === CUSTOM UDFs ===
     def _create_log2_function(self):
@@ -106,6 +107,18 @@ from rapidfuzz.distance import Jaro
 def udf(string_1: str, string_2: str) -> float:
     return Jaro.similarity(string_1, string_2)
 $$;
+        """
+        self._con.cursor().execute(sql)
+
+    def _create_jaro_winkler_scaled_function(self):
+        logger.debug("Creating function JAROWINKLER_SIMILARITY_SCALED")
+        sql = """
+            CREATE OR REPLACE FUNCTION JAROWINKLER_SIMILARITY_SCALED(STRING_1 STRING, STRING_2 STRING)
+            RETURNS FLOAT
+            AS
+            $$
+            JAROWINKLER_SIMILARITY(STRING_1, STRING_2) / 100
+            $$;
         """
         self._con.cursor().execute(sql)
 

@@ -69,3 +69,34 @@ def test_jaro_function_name_exists():
         SnowflakeDialect().jaro_function_name
     except Exception as exc:
         assert False, f"`jaro_function_name` raised an exception {exc}"
+
+
+def test_jaro_winkler_scaled_udf(snowflake_api: SnowflakeAPI):
+    """
+    Test creation and functionality of `JAROWINKLER_SIMILARITY_SCALED(STRING, STRING)`.
+
+    Snowflake's native `JAROWINKLER_SIMILARITY` returns an integer 0-100, whereas
+    Splink comparison levels threshold on floats 0-1; the scaled UDF wraps the
+    native function to return a 0-1 float.
+    """
+    api = snowflake_api
+    # Have two checks
+    result = api._con.cursor().execute(
+        "SELECT JAROWINKLER_SIMILARITY_SCALED('smith', 'smyth'),"
+        " JAROWINKLER_SIMILARITY_SCALED('martha', 'martha')"
+    )
+    assert result
+    res = result.fetchone()
+
+    # Pass type check for not None
+    assert res
+    assert isclose(res[0], 0.89)
+    assert res[1] == 1.0
+
+
+def test_jaro_winkler_function_name_is_scaled():
+    # The dialect must resolve jaro_winkler to the scaled (0-1 float) UDF,
+    # not the native 0-100 integer JAROWINKLER_SIMILARITY
+    assert (
+        SnowflakeDialect().jaro_winkler_function_name == "JAROWINKLER_SIMILARITY_SCALED"
+    )

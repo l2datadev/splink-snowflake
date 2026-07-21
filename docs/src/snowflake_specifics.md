@@ -15,7 +15,7 @@ Snowflake uses different function names from standard SQL for string similarity.
 | Splink concept | Snowflake function |
 |---|---|
 | Levenshtein distance | `EDITDISTANCE` |
-| Jaro-Winkler similarity | `JAROWINKLER_SIMILARITY` |
+| Jaro-Winkler similarity | `JAROWINKLER_SIMILARITY_SCALED` (UDF wrapping native `JAROWINKLER_SIMILARITY`, scaled to 0–1) |
 | Cosine similarity | `VECTOR_COSINE_SIMILARITY` |
 | Damerau Levenshtein | `DAMERAU_LEVENSHTEIN` |
 | Jaccard similarity | `JACCARD_SIMILARITY` |

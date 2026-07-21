@@ -19,7 +19,10 @@ class SnowflakeDialect(SplinkDialect):
 
     @property
     def jaro_winkler_function_name(self) -> str:
-        return "JAROWINKLER_SIMILARITY"
+        # Snowflake's native JAROWINKLER_SIMILARITY returns an integer 0-100,
+        # but Splink comparison levels threshold on floats 0-1, so use the
+        # scaled UDF registered by SnowflakeAPI._register_udfs
+        return "JAROWINKLER_SIMILARITY_SCALED"
 
     @property
     def jaro_function_name(self) -> str:

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3
+### Fixed
+- Fix Jaro-Winkler comparison levels always matching at the top level: Snowflake's native `JAROWINKLER_SIMILARITY` returns an integer 0–100, but Splink thresholds on floats 0–1. The dialect now maps `jaro_winkler` to a new `JAROWINKLER_SIMILARITY_SCALED` SQL UDF (registered automatically) which returns `JAROWINKLER_SIMILARITY / 100` as a 0–1 float, consistent with the other similarity UDFs.
+
 ## 0.1.2
 ### Added
 - Implement string similarity UDFs and Splink function name hooks:
